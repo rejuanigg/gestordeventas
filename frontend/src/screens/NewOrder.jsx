@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { money } from '../format'
+import { Button, Card, Field, Stepper } from '../components/ui'
+
+export default function NewOrder({ products, onCreate }) {
+  const [name, setName] = useState('')
+  const [selected, setSelected] = useState(products[0]?.id)
+  const [qty, setQty] = useState(1)
+  const [busy, setBusy] = useState(false)
+  const product = products.find((p) => p.id === selected)
+  const total = product ? product.price * qty : 0
+
+  return (
+    <div className="space-y-5 px-4">
+      <Field label="Nombre del cliente" placeholder="Ej: Ana Pérez" value={name} onChange={(e) => setName(e.target.value)} />
+
+      <fieldset>
+        <legend className="mb-1.5 text-[15px] font-semibold text-suave">Ensalada</legend>
+        <div className="space-y-2">
+          {products.map((p) => {
+            const on = p.id === selected
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setSelected(p.id)}
+                className={`block w-full rounded-[18px] border-2 bg-white p-4 text-left transition ${on ? 'border-verde bg-verde/5' : 'border-transparent'}`}
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-[20px] font-bold">{p.name}</span>
+                  <span className="text-[20px] font-bold text-verde">{money(p.price)}</span>
+                </span>
+                <span className="mt-1 block text-suave">{p.fruits.map((f) => f.name).join(', ')}</span>
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+
+      <Card>
+        <p className="mb-2 text-[15px] font-semibold text-suave">Cantidad</p>
+        <Stepper value={qty} onChange={setQty} />
+      </Card>
+
+      <Button
+        big
+        disabled={!product || !name.trim() || busy}
+        className="disabled:opacity-40"
+        onClick={async () => { setBusy(true); const ok = await onCreate(name.trim(), product, qty); if (!ok) setBusy(false) }}
+      >
+        Crear pedido · {money(total)}
+      </Button>
+    </div>
+  )
+}
