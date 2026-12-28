@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\FinanceType;
-use App\Http\Requests\Finance\MonthRequest;
+use App\Http\Requests\Finance\PeriodRequest;
 use App\Http\Requests\Finance\StoreFinanceEntryRequest;
 use App\Http\Requests\Finance\UpdateFinanceEntryRequest;
 use App\Http\Resources\FinanceEntryResource;
@@ -20,12 +20,12 @@ class FinanceController extends Controller
         return response()->json(['data' => config('finance.categories')]);
     }
 
-    public function index(MonthRequest $request): AnonymousResourceCollection
+    public function index(PeriodRequest $request): AnonymousResourceCollection
     {
-        $start = $request->monthStart();
+        [$from, $to] = $request->range();
 
         $entries = FinanceEntry::with('user')
-            ->whereBetween('date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])
+            ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->validated('type')))
             ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->validated('user_id')))
             ->orderByDesc('date')->orderByDesc('id')
@@ -34,12 +34,13 @@ class FinanceController extends Controller
         return FinanceEntryResource::collection($entries);
     }
 
-    /** Totales del mes: balance, por categoría y por persona. */
-    public function summary(MonthRequest $request): JsonResponse
+    /** Totales del período (día, semana o mes): balance, por categoría, por persona y por día. */
+    public function summary(PeriodRequest $request): JsonResponse
     {
-        $start = $request->monthStart();
-        $rows = FinanceEntry::whereBetween('date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])
-            ->get(['user_id', 'type', 'amount', 'category']);
+        [$from, $to] = $request->range();
+        $everyone = FinanceEntry::whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->get(['user_id', 'type', 'amount', 'category', 'date']);
+        $rows = $request->filled('user_id') ? $everyone->where('user_id', $request->integer('user_id')) : $everyone;
 
         $sum = fn ($subset) => Money::sumCents($subset->pluck('amount'));
         $income = $rows->where('type', FinanceType::Ingreso);
@@ -57,17 +58,30 @@ class FinanceController extends Controller
         $byUser = User::orderBy('id')->get(['id', 'name'])->map(fn (User $user) => [
             'user_id' => $user->id,
             'name' => $user->name,
-            'income' => Money::format($sum($income->where('user_id', $user->id))),
-            'expenses' => Money::format($sum($expenses->where('user_id', $user->id))),
+            'income' => Money::format($sum($everyone->where('type', FinanceType::Ingreso)->where('user_id', $user->id))),
+            'expenses' => Money::format($sum($everyone->where('type', FinanceType::Gasto)->where('user_id', $user->id))),
         ]);
 
+        $byDay = collect($from->toPeriod($to))->map(function ($day) use ($rows, $sum) {
+            $dayRows = $rows->filter(fn ($r) => $r->date->isSameDay($day));
+
+            return [
+                'date' => $day->format('Y-m-d'),
+                'income' => Money::format($sum($dayRows->where('type', FinanceType::Ingreso))),
+                'expenses' => Money::format($sum($dayRows->where('type', FinanceType::Gasto))),
+            ];
+        })->values();
+
         return response()->json(['data' => [
-            'month' => $start->format('Y-m'),
+            'period' => $request->period(),
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
             'income' => Money::format($sum($income)),
             'expenses' => Money::format($sum($expenses)),
             'balance' => Money::format($sum($income) - $sum($expenses)),
             'by_category' => $byCategory,
             'by_user' => $byUser,
+            'by_day' => $byDay,
         ]]);
     }
 

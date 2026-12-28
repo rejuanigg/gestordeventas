@@ -72,6 +72,7 @@ return [
         'category' => 'categoría',
         'date' => 'fecha',
         'month' => 'mes',
+        'period' => 'período',
         'user_id' => 'persona',
     ],
 ];

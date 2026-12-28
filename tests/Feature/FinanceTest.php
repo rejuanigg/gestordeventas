@@ -87,6 +87,46 @@ class FinanceTest extends TestCase
         $this->getJson('/api/finances?month=diciembre')->assertStatus(422)->assertJsonValidationErrors('month');
     }
 
+    public function test_resumen_y_listado_por_dia_semana_y_mes(): void
+    {
+        $me = $this->login();
+        $partner = User::factory()->create();
+
+        // 2026-12-28 es lunes: la semana va del 28/12 al 03/01.
+        FinanceEntry::factory()->for($me)->create(['amount' => '100.00', 'date' => '2026-12-27']); // domingo anterior
+        FinanceEntry::factory()->for($me)->create(['amount' => '200.00', 'date' => '2026-12-28']);
+        FinanceEntry::factory()->for($partner)->create(['amount' => '50.50', 'date' => '2026-12-28']);
+        FinanceEntry::factory()->for($me)->create(['amount' => '300.00', 'date' => '2027-01-03']);
+        FinanceEntry::factory()->for($me)->create(['amount' => '400.00', 'date' => '2027-01-04']); // lunes siguiente
+
+        $this->getJson('/api/finances/summary?period=dia&date=2026-12-28')->assertOk()
+            ->assertJsonPath('data.expenses', '250.50')
+            ->assertJsonPath('data.from', '2026-12-28')
+            ->assertJsonPath('data.to', '2026-12-28')
+            ->assertJsonCount(1, 'data.by_day');
+
+        $week = $this->getJson('/api/finances/summary?period=semana&date=2027-01-01')->assertOk()
+            ->assertJsonPath('data.expenses', '550.50')
+            ->assertJsonPath('data.from', '2026-12-28')
+            ->assertJsonPath('data.to', '2027-01-03')
+            ->assertJsonCount(7, 'data.by_day');
+        $this->assertSame('250.50', $week->json('data.by_day.0.expenses'));
+        $this->assertSame('0.00', $week->json('data.by_day.1.expenses'));
+        $this->assertSame('300.00', $week->json('data.by_day.6.expenses'));
+
+        $this->getJson('/api/finances/summary?period=mes&date=2026-12-15')->assertOk()
+            ->assertJsonPath('data.expenses', '350.50')
+            ->assertJsonCount(31, 'data.by_day');
+
+        $this->getJson('/api/finances?period=semana&date=2026-12-30')->assertOk()->assertJsonCount(3, 'data');
+        $this->getJson("/api/finances?period=dia&date=2026-12-28&user_id={$partner->id}")->assertOk()->assertJsonCount(1, 'data');
+        $mine = $this->getJson("/api/finances/summary?period=dia&date=2026-12-28&user_id={$partner->id}")->assertOk()
+            ->assertJsonPath('data.expenses', '50.50');
+        $this->assertSame('200.00', collect($mine->json('data.by_user'))->firstWhere('user_id', $me->id)['expenses']);
+
+        $this->getJson('/api/finances?period=anio')->assertStatus(422)->assertJsonValidationErrors('period');
+    }
+
     public function test_edita_y_elimina_movimientos_de_cualquiera_de_los_dos(): void
     {
         $this->login();

@@ -42,14 +42,49 @@ export const toMovement = (m) => ({
   id: m.id, type: m.type, text: m.description, amount: Number(m.amount), time: hour(m.created_at),
 })
 
-// Meses en formato "YYYY-MM" para las finanzas personales.
-export const currentMonth = () => todayISO().slice(0, 7)
-export const shiftMonth = (ym, delta) => {
-  const [y, m] = ym.split('-').map(Number)
-  const d = new Date(y, m - 1 + delta, 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+// Períodos de las finanzas personales: "dia", "semana" (lunes a domingo) o "mes".
+const fromISO = (iso) => new Date(iso + 'T12:00:00')
+const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const addDays = (iso, n) => { const d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d) }
+
+export const periodRange = (kind, iso) => {
+  const d = fromISO(iso)
+  if (kind === 'dia') return [iso, iso]
+  if (kind === 'semana') {
+    const monday = addDays(iso, -((d.getDay() + 6) % 7))
+    return [monday, addDays(monday, 6)]
+  }
+  return [toISO(new Date(d.getFullYear(), d.getMonth(), 1)), toISO(new Date(d.getFullYear(), d.getMonth() + 1, 0))]
 }
-export const monthLabel = (ym) => {
-  const [y, m] = ym.split('-').map(Number)
-  return cap(new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }))
+
+export const shiftPeriod = (kind, iso, delta) => {
+  if (kind === 'dia') return addDays(iso, delta)
+  if (kind === 'semana') return addDays(iso, 7 * delta)
+  const d = fromISO(iso)
+  return toISO(new Date(d.getFullYear(), d.getMonth() + delta, 1))
 }
+
+// No se puede avanzar más allá del período que contiene hoy.
+export const isLatestPeriod = (kind, iso) => periodRange(kind, iso)[1] >= todayISO()
+
+const dm = (iso, withYear) => fromISO(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) }).replace(/\./g, '')
+
+export const dayLabel = (iso) => {
+  if (iso === todayISO()) return 'Hoy'
+  if (iso === addDays(todayISO(), -1)) return 'Ayer'
+  return cap(fromISO(iso).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))
+}
+
+export const periodLabel = (kind, iso) => {
+  if (kind === 'dia') return dayLabel(iso)
+  if (kind === 'semana') {
+    const [a, b] = periodRange(kind, iso)
+    const sameYear = a.slice(0, 4) === todayISO().slice(0, 4) && b.slice(0, 4) === todayISO().slice(0, 4)
+    return `${dm(a, false)} – ${dm(b, !sameYear)}`
+  }
+  return cap(fromISO(iso).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }))
+}
+
+export const periodName = { dia: 'del día', semana: 'de la semana', mes: 'del mes' }
+export const weekdayInitial = (iso) => 'DLMMJVS'[fromISO(iso).getDay()]
+export const dayNumber = (iso) => Number(iso.slice(8))

@@ -143,11 +143,13 @@ Sección aparte de la caja del negocio: no la afecta ni se mezcla con ella. Amba
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/finances/categories` | Categorías por tipo |
-| GET | `/api/finances/summary?month=2026-12` | Balance, ingresos, gastos, por categoría y por persona |
-| GET | `/api/finances?month=2026-12&type=gasto&user_id=2` | Movimientos del mes (paginado; filtros opcionales) |
+| GET | `/api/finances/summary?period=semana&date=2026-12-28` | Balance, ingresos, gastos, por categoría, por persona y por día |
+| GET | `/api/finances?period=dia&date=2026-12-28&type=gasto&user_id=2` | Movimientos del período (paginado; filtros opcionales) |
 | POST | `/api/finances` | Registra un gasto o ingreso |
 | PATCH | `/api/finances/{id}` | Edita monto, categoría, descripción o fecha |
 | DELETE | `/api/finances/{id}` | Elimina (a diferencia de la caja, acá sí se puede) |
+
+`period` puede ser `dia`, `semana` (de lunes a domingo) o `mes` (por defecto), y `date` es cualquier fecha dentro del período (por defecto, hoy). `month=2026-12` sigue funcionando. En el resumen, `user_id` filtra los totales a una persona, pero `by_user` siempre trae a las dos.
 
 ```json
 POST /api/finances

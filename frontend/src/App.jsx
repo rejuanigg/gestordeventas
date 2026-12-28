@@ -3,7 +3,7 @@ import { api, getToken, setToken, setUnauthorizedHandler } from './api'
 import BottomNav from './components/BottomNav'
 import Header from './components/Header'
 import Toast from './components/Toast'
-import { currentMonth, parseAmount, todayISO, toMovement, toOrder } from './format'
+import { parseAmount, todayISO, toMovement, toOrder } from './format'
 import Cash from './screens/Cash'
 import Finances from './screens/Finances'
 import Login from './screens/Login'
@@ -41,7 +41,8 @@ function Main({ onLogout }) {
   const [register, setRegister] = useState(null)
   const [movements, setMovements] = useState([])
   const [closed, setClosed] = useState([])
-  const [month, setMonth] = useState(currentMonth())
+  const [view, setView] = useState({ kind: 'dia', date: todayISO() })
+  const [person, setPerson] = useState(null)
   const [summary, setSummary] = useState(null)
   const [entries, setEntries] = useState([])
   const [categories, setCategories] = useState({ gasto: [], ingreso: [] })
@@ -79,8 +80,9 @@ function Main({ onLogout }) {
     setOrders((await api.get('/orders?status=pendiente&per_page=100')).data.reverse().map(toOrder))
   }, [])
 
-  const loadFinances = useCallback(async (m) => {
-    const [s, list] = await Promise.all([api.get(`/finances/summary?month=${m}`), api.get(`/finances?month=${m}&per_page=200`)])
+  const loadFinances = useCallback(async (v, userId) => {
+    const q = `period=${v.kind}&date=${v.date}${userId ? `&user_id=${userId}` : ''}`
+    const [s, list] = await Promise.all([api.get(`/finances/summary?${q}`), api.get(`/finances?${q}&per_page=200`)])
     setSummary(s.data)
     setEntries(list.data)
   }, [])
@@ -90,8 +92,8 @@ function Main({ onLogout }) {
   }, [fail])
 
   useEffect(() => {
-    loadFinances(month).catch((e) => fail(e.message))
-  }, [month, loadFinances, fail])
+    loadFinances(view, person).catch((e) => fail(e.message))
+  }, [view, person, loadFinances, fail])
 
   useEffect(() => {
     Promise.all([
@@ -207,19 +209,21 @@ function Main({ onLogout }) {
   } else if (tab === 'gastos') {
     screen = (
       <Finances
-        month={month}
-        onMonth={setMonth}
+        view={view}
+        onView={setView}
+        person={person}
+        onPerson={setPerson}
         summary={summary}
         entries={entries}
         categories={categories}
         onError={fail}
         onAdd={async (data) => {
           const ok = await attempt(() => api.post('/finances', data), data.type === 'gasto' ? 'Gasto guardado' : 'Ingreso guardado')
-          if (ok) await loadFinances(month).catch((e) => fail(e.message))
+          if (ok) await loadFinances(view, person).catch((e) => fail(e.message))
           return Boolean(ok)
         }}
         onDelete={async (id) => {
-          if (await attempt(() => api.delete(`/finances/${id}`), 'Movimiento eliminado')) await loadFinances(month).catch((e) => fail(e.message))
+          if (await attempt(() => api.delete(`/finances/${id}`), 'Movimiento eliminado')) await loadFinances(view, person).catch((e) => fail(e.message))
         }}
       />
     )
