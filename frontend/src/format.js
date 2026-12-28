@@ -54,6 +54,7 @@ export const toMovement = (m) => ({
 const fromISO = (iso) => new Date(iso + 'T12:00:00')
 const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const addDays = (iso, n) => { const d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d) }
+export const addDaysISO = addDays
 
 export const periodRange = (kind, iso) => {
   const d = fromISO(iso)
@@ -80,6 +81,7 @@ const dm = (iso, withYear) => fromISO(iso).toLocaleDateString('es-AR', { day: 'n
 export const dayLabel = (iso) => {
   if (iso === todayISO()) return 'Hoy'
   if (iso === addDays(todayISO(), -1)) return 'Ayer'
+  if (iso === addDays(todayISO(), 1)) return 'Mañana'
   return cap(fromISO(iso).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))
 }
 
@@ -97,34 +99,38 @@ export const periodName = { dia: 'del día', semana: 'de la semana', mes: 'del m
 export const weekdayInitial = (iso) => 'DLMMJVS'[fromISO(iso).getDay()]
 export const dayNumber = (iso) => Number(iso.slice(8))
 
-// Horario de entrega de un pedido (opcional): "Hoy 15:30" / "Mañana 10:00".
+// Entrega de un pedido: un día (siempre) y una hora (opcional).
 const MIN = 60000
 export const deliveryDate = (o) => (o.time ? new Date(`${o.date}T${o.time}:00`) : null)
 
+// "Mañana 10:00", "mié 31 dic 15:30" o "mié 31 dic" (sin hora). Vacío si es hoy y no tiene hora.
 export const deliveryText = (o) => {
-  if (!o.time) return ''
-  const today = todayISO()
-  const tomorrow = toISO(new Date(fromISO(today).getTime() + 24 * 60 * MIN))
-  const day = o.date === today ? '' : o.date === tomorrow ? 'Mañana ' : `${shortDate(o.date)} `
-  return `${day}${o.time}`
+  const day = o.date === todayISO() ? '' : o.date === addDays(todayISO(), 1) ? 'Mañana' : shortDate(o.date)
+  return [day, o.time].filter(Boolean).join(' ')
 }
 
-// Estado de la hora de entrega frente al reloj: cerca (30 min o menos), atrasado o normal.
+// Estado de la entrega frente al reloj: cerca (30 min o menos), atrasada o normal.
 export const dueState = (o, now = Date.now()) => {
   const at = deliveryDate(o)
-  if (!at) return null
+  if (!at) {
+    if (o.date < todayISO()) return { tone: 'rojo', label: 'Atrasado' }
+    const text = deliveryText(o)
+    return text ? { tone: 'suave', label: text } : null
+  }
   const minutes = Math.round((at.getTime() - now) / MIN)
   if (minutes < 0) return { tone: 'rojo', label: minutes > -60 ? `Hace ${-minutes} min` : 'Atrasado' }
   if (minutes <= 30) return { tone: 'mango', label: minutes === 0 ? 'Ahora' : `En ${minutes} min` }
   return { tone: 'suave', label: deliveryText(o) }
 }
 
-// Primero los pedidos con horario (el más próximo arriba) y después los que no tienen.
+// Por día; dentro del día, primero los que tienen hora (la más próxima arriba) y después los demás.
 export const byDelivery = (a, b) => {
-  const x = deliveryDate(a)
-  const y = deliveryDate(b)
-  if (x && y) return x - y
-  if (x) return -1
-  if (y) return 1
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1
+  if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : 0
+  if (a.time) return -1
+  if (b.time) return 1
   return 0
 }
+
+// Título de cada grupo de la lista de pedidos.
+export const orderDayHeading = (iso) => (iso < todayISO() ? `Atrasados · ${dayLabel(iso)}` : dayLabel(iso))

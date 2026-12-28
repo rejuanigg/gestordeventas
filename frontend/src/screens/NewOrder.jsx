@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { money, todayISO, tomorrowISO } from '../format'
+import { money, todayISO } from '../format'
+import DeliveryPicker from '../components/DeliveryPicker'
 import { Button, Card, Field, Stepper } from '../components/ui'
 
 export default function NewOrder({ products, onCreate }) {
@@ -7,7 +8,7 @@ export default function NewOrder({ products, onCreate }) {
   const [selected, setSelected] = useState(products[0]?.id)
   const [qty, setQty] = useState(1)
   const [note, setNote] = useState('')
-  const [day, setDay] = useState('hoy')
+  const [date, setDate] = useState(todayISO())
   const [time, setTime] = useState('')
   const [busy, setBusy] = useState(false)
   const product = products.find((p) => p.id === selected)
@@ -43,28 +44,8 @@ export default function NewOrder({ products, onCreate }) {
       </fieldset>
 
       <Card className="space-y-3">
-        <p className="text-[15px] font-semibold text-suave">Entrega (opcional)</p>
-        <div className="grid grid-cols-2 gap-2 rounded-[16px] bg-fondo p-1" role="radiogroup" aria-label="Día de entrega">
-          {[['hoy', 'Hoy'], ['manana', 'Mañana']].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={day === k}
-              onClick={() => setDay(k)}
-              className={`min-h-12 rounded-[12px] font-bold ${day === k ? 'bg-verde text-white' : 'text-suave'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <Field aria-label="Hora de entrega" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-          {time && (
-            <button type="button" onClick={() => setTime('')} className="min-h-14 shrink-0 rounded-[14px] border-2 border-borde bg-white px-4 font-bold text-suave">Quitar</button>
-          )}
-        </div>
-        <p className="text-[15px] text-suave">{time ? 'Te aviso 30 minutos antes.' : 'Sin hora: no se envía aviso.'}</p>
+        <p className="text-[15px] font-semibold text-suave">Entrega</p>
+        <DeliveryPicker date={date} time={time} onDate={setDate} onTime={setTime} min={todayISO()} />
       </Card>
 
       <label className="block">
@@ -88,7 +69,7 @@ export default function NewOrder({ products, onCreate }) {
         big
         disabled={!product || !name.trim() || busy}
         className="disabled:opacity-40"
-        onClick={async () => { setBusy(true); const ok = await onCreate(name.trim(), product, qty, note.trim(), { date: day === 'hoy' ? todayISO() : tomorrowISO(), time }); if (!ok) setBusy(false) }}
+        onClick={async () => { setBusy(true); const ok = await onCreate(name.trim(), product, qty, note.trim(), { date, time }); if (!ok) setBusy(false) }}
       >
         Crear pedido · {money(total)}
       </Button>

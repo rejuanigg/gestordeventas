@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { deliveryText, dueState, money, todayISO, tomorrowISO } from '../format'
+import { dayLabel, deliveryText, dueState, money, todayISO } from '../format'
+import DeliveryPicker from './DeliveryPicker'
 import FruitButton from './FruitButton'
 import { Button, Card, Field, Tag } from './ui'
 
@@ -9,17 +10,16 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
   const [extra, setExtra] = useState('')
   const [editingNote, setEditingNote] = useState(false)
   const [editingTime, setEditingTime] = useState(false)
-  const [dayDraft, setDayDraft] = useState('hoy')
+  const [dateDraft, setDateDraft] = useState(order.date)
   const [timeDraft, setTimeDraft] = useState('')
   const due = dueState(order, now)
   const openTimeEditor = () => {
-    setDayDraft(order.date === todayISO() ? 'hoy' : order.date === tomorrowISO() ? 'manana' : 'otro')
+    setDateDraft(order.date)
     setTimeDraft(order.time)
     setEditingTime(true)
   }
-  const saveTime = (time) => {
-    const date = dayDraft === 'hoy' ? todayISO() : dayDraft === 'manana' ? tomorrowISO() : order.date
-    onSetDelivery(date, time)
+  const saveDelivery = () => {
+    onSetDelivery(dateDraft, timeDraft)
     setEditingTime(false)
   }
   const [noteDraft, setNoteDraft] = useState('')
@@ -71,33 +71,18 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
       {open && (
       <div className="anim-open space-y-4 border-t border-borde p-4">
       {editingTime ? (
-        <div className="space-y-2 rounded-[14px] bg-fondo p-3">
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Día de entrega">
-            {[['hoy', 'Hoy'], ['manana', 'Mañana']].map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={dayDraft === k}
-                onClick={() => setDayDraft(k)}
-                className={`min-h-12 rounded-[12px] border-2 font-bold ${dayDraft === k ? 'border-verde bg-verde text-white' : 'border-borde bg-white text-suave'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <Field aria-label="Hora de entrega" type="time" value={timeDraft} autoFocus onChange={(e) => setTimeDraft(e.target.value)} />
-          <div className="grid grid-cols-3 gap-2">
+        <div className="space-y-3 rounded-[14px] bg-fondo p-3">
+          <DeliveryPicker date={dateDraft} time={timeDraft} onDate={setDateDraft} onTime={setTimeDraft} min={order.date < todayISO() ? order.date : todayISO()} />
+          <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={() => setEditingTime(false)}>Cancelar</Button>
-            <Button variant="dangerOutline" disabled={!order.time} className="disabled:opacity-40" onClick={() => saveTime('')}>Quitar</Button>
-            <Button variant="primary" disabled={!timeDraft} className="disabled:opacity-40" onClick={() => saveTime(timeDraft)}>Guardar</Button>
+            <Button variant="primary" disabled={!dateDraft} className="disabled:opacity-40" onClick={saveDelivery}>Guardar</Button>
           </div>
         </div>
       ) : (
         <button type="button" onClick={openTimeEditor} className="flex min-h-12 w-full items-center justify-between rounded-[14px] border-2 border-borde px-4 py-2 text-left">
           <span className="font-semibold text-suave">Entrega</span>
           <span className={`font-bold ${due?.tone === 'rojo' ? 'text-rojo' : ''}`}>
-            {order.time ? deliveryText(order) : '+ Agregar horario'}
+            {dayLabel(order.date)}{order.time ? ` · ${order.time}` : ''}
           </span>
         </button>
       )}

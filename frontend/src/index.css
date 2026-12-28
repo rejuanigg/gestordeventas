@@ -68,3 +68,6 @@ body {
   .splash { animation: splash-out 0.2s ease-in 0.6s both !important; }
   .splash-old { display: none; }
 }
+
+@keyframes splash-hint { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.splash-hint { animation: splash-hint 1.6s ease-in-out infinite; }

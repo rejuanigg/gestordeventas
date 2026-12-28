@@ -59,18 +59,26 @@ function scheduleIntro(ac, delay) {
   tone(ac, { freq: 1318.5, start: delay + 0.3, length: 1.0, volume: 0.035 }) // destello final
 }
 
-let introDone = false
+let introStarted = false
 
-// Si el navegador deja sonar sin tocar nada, suena de inmediato; si no, al primer toque.
-export function playIntro(delay) {
-  if (introDone || !soundOn()) return
-  introDone = true
+// ¿El navegador deja sonar sin que la persona toque nada? (Brave y iPhone, casi nunca.)
+export function introCanAutoplay() {
+  if (!soundOn()) return true // sin sonido no hay nada que bloquear
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)()
-    if (ctx.state === 'running') return scheduleIntro(ctx, delay)
-    const unlock = () => ctx.resume().then(() => scheduleIntro(ctx, 0)).catch(() => {})
-    window.addEventListener('pointerdown', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
+    return ctx.state === 'running'
+  } catch {
+    return true
+  }
+}
+
+// Toca la melodía; `delay` = segundos hasta la primera letra. Llamar dentro de un toque si estaba bloqueado.
+export function playIntro(delay) {
+  if (introStarted || !soundOn()) return
+  introStarted = true
+  try {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)()
+    ctx.resume().then(() => scheduleIntro(ctx, delay)).catch(() => {})
   } catch {
     // Sin audio disponible: la app sigue igual.
   }
