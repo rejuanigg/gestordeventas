@@ -6,6 +6,7 @@ import Toast from './components/Toast'
 import { parseAmount, todayISO, toMovement, toOrder } from './format'
 import Cash from './screens/Cash'
 import Finances from './screens/Finances'
+import { playSound } from './sound'
 import Splash from './components/Splash'
 import Login from './screens/Login'
 import NewOrder from './screens/NewOrder'
@@ -134,24 +135,31 @@ function Main({ onLogout }) {
       const res = await attempt(() => api.patch(`/orders/${id}`, { note: note || null }), 'Nota guardada')
       if (res) patch(id, (o) => ({ ...o, note: res.data.note || '' }))
     },
+    setDelivery: async (id, date, time) => {
+      const res = await attempt(() => api.patch(`/orders/${id}`, { delivery_date: date, delivery_time: time || null }), time ? 'Horario guardado' : 'Horario quitado')
+      if (res) patch(id, (o) => ({ ...o, date: res.data.delivery_date, time: res.data.delivery_time || '' }))
+    },
     pay: async (id, m) => {
       const res = await attempt(() => api.post(`/orders/${id}/pay`, { method: m.toLowerCase() }), `Cobro registrado · ${m}`)
-      if (res) { replace(res.data); loadCash().catch((e) => fail(e.message)) }
+      if (res) { playSound('ingreso'); replace(res.data); loadCash().catch((e) => fail(e.message)) }
     },
     deliver: async (id, confirm) => {
       if (await attempt(() => api.post(`/orders/${id}/deliver`, { confirm }), 'Pedido entregado')) withoutOrder(id)
     },
     cancel: async (id) => {
+      const wasPaid = Boolean(orderOf(id)?.paid)
       if (await attempt(() => api.post(`/orders/${id}/cancel`), 'Pedido cancelado')) {
+        if (wasPaid) playSound('egreso') // se devolvió el cobro
         withoutOrder(id)
         loadCash().catch((e) => fail(e.message)) // por si generó una devolución
       }
     },
   }
 
-  const createOrder = async (customer, product, qty, note) => {
+  const createOrder = async (customer, product, qty, note, delivery) => {
     const res = await attempt(() => api.post('/orders', {
-      customer_name: customer, product_id: product.id, quantity: qty, note: note || null, delivery_date: todayISO(),
+      customer_name: customer, product_id: product.id, quantity: qty, note: note || null,
+      delivery_date: delivery?.date || todayISO(), delivery_time: delivery?.time || null,
     }), 'Pedido creado')
     if (!res) return false
     setOrders((os) => [toOrder(res.data), ...os])
@@ -229,6 +237,7 @@ function Main({ onLogout }) {
         onError={fail}
         onAdd={async (data) => {
           const ok = await attempt(() => api.post('/finances', data), data.type === 'gasto' ? 'Gasto guardado' : 'Ingreso guardado')
+          if (ok) playSound(data.type === 'gasto' ? 'egreso' : 'ingreso')
           if (ok) await loadFinances(view, person).catch((e) => fail(e.message))
           return Boolean(ok)
         }}
@@ -262,7 +271,7 @@ function Main({ onLogout }) {
         }}
         onMovement={async (type, v, text) => {
           const a = needAmount(v)
-          if (a && await attempt(() => api.post('/cash-movements', { type, amount: a, description: text }), type === 'ingreso' ? 'Ingreso registrado' : 'Egreso registrado')) { await reload(); return true }
+          if (a && await attempt(() => api.post('/cash-movements', { type, amount: a, description: text }), type === 'ingreso' ? 'Ingreso registrado' : 'Egreso registrado')) { playSound(type); await reload(); return true }
           return false
         }}
       />

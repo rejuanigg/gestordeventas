@@ -38,7 +38,13 @@ class OrderService
                 'total' => Money::multiply($product->price, $data['quantity']),
                 'status' => OrderStatus::Pendiente,
                 'delivery_date' => $data['delivery_date'],
+                'delivery_time' => $data['delivery_time'] ?? null,
             ]);
+
+            // Si el pedido nace ya dentro de la ventana del aviso, no se avisa de algo que acaba de cargarse.
+            if ($order->reminderWindowOpen()) {
+                $order->forceFill(['reminded_at' => now()])->save();
+            }
 
             $order->fruits()->createMany(
                 $product->fruits->map(fn ($fruit) => ['name' => $fruit->name, 'checked' => false, 'is_extra' => false])->all()
@@ -60,7 +66,14 @@ class OrderService
                 $data['total'] = Money::multiply($order->unit_price, (int) $data['quantity']);
             }
 
-            $order->update($data);
+            $order->fill($data);
+
+            // Al cambiar el horario se rearma el aviso (salvo que ya esté dentro de la ventana).
+            if ($order->isDirty(['delivery_date', 'delivery_time'])) {
+                $order->reminded_at = $order->reminderWindowOpen() ? now() : null;
+            }
+
+            $order->save();
 
             return $order->load(['product', 'fruits', 'payment']);
         });

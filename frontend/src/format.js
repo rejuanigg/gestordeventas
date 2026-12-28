@@ -19,6 +19,12 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+export const tomorrowISO = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export const hour = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
 export const shortDate = (iso) => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '')
 
@@ -33,6 +39,8 @@ export const toOrder = (o) => ({
   product: o.product?.name,
   qty: o.quantity,
   note: o.note || '',
+  date: o.delivery_date,
+  time: o.delivery_time || '',
   total: Number(o.total),
   paid: o.paid && o.payment ? cap(o.payment.method) : null,
   fruits: o.fruits.map((f) => ({ id: f.id, name: f.name, checked: f.checked, extra: f.is_extra })),
@@ -88,3 +96,35 @@ export const periodLabel = (kind, iso) => {
 export const periodName = { dia: 'del día', semana: 'de la semana', mes: 'del mes' }
 export const weekdayInitial = (iso) => 'DLMMJVS'[fromISO(iso).getDay()]
 export const dayNumber = (iso) => Number(iso.slice(8))
+
+// Horario de entrega de un pedido (opcional): "Hoy 15:30" / "Mañana 10:00".
+const MIN = 60000
+export const deliveryDate = (o) => (o.time ? new Date(`${o.date}T${o.time}:00`) : null)
+
+export const deliveryText = (o) => {
+  if (!o.time) return ''
+  const today = todayISO()
+  const tomorrow = toISO(new Date(fromISO(today).getTime() + 24 * 60 * MIN))
+  const day = o.date === today ? '' : o.date === tomorrow ? 'Mañana ' : `${shortDate(o.date)} `
+  return `${day}${o.time}`
+}
+
+// Estado de la hora de entrega frente al reloj: cerca (30 min o menos), atrasado o normal.
+export const dueState = (o, now = Date.now()) => {
+  const at = deliveryDate(o)
+  if (!at) return null
+  const minutes = Math.round((at.getTime() - now) / MIN)
+  if (minutes < 0) return { tone: 'rojo', label: minutes > -60 ? `Hace ${-minutes} min` : 'Atrasado' }
+  if (minutes <= 30) return { tone: 'mango', label: minutes === 0 ? 'Ahora' : `En ${minutes} min` }
+  return { tone: 'suave', label: deliveryText(o) }
+}
+
+// Primero los pedidos con horario (el más próximo arriba) y después los que no tienen.
+export const byDelivery = (a, b) => {
+  const x = deliveryDate(a)
+  const y = deliveryDate(b)
+  if (x && y) return x - y
+  if (x) return -1
+  if (y) return 1
+  return 0
+}

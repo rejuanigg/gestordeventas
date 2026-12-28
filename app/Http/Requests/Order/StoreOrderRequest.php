@@ -14,6 +14,7 @@ class StoreOrderRequest extends FormRequest
             'quantity' => ['required', 'integer', 'min:1', 'max:1000'],
             'note' => ['nullable', 'string', 'max:500'],
             'delivery_date' => ['required', 'date_format:Y-m-d'],
+            'delivery_time' => ['nullable', 'date_format:H:i'],
         ];
     }
 }

@@ -14,4 +14,7 @@ php artisan db:seed --force --no-interaction   # crea/actualiza los usuarios del
 php artisan config:cache
 php artisan route:cache
 
+# Programador de tareas (avisos de pedidos cada minuto) junto al servidor; si se cae, se reinicia.
+( while true; do php artisan schedule:work --no-interaction; sleep 5; done ) &
+
 exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile

@@ -1,13 +1,27 @@
 import { useState } from 'react'
-import { money } from '../format'
+import { deliveryText, dueState, money, todayISO, tomorrowISO } from '../format'
 import FruitButton from './FruitButton'
 import { Button, Card, Field, Tag } from './ui'
 
-export default function OrderCard({ order, cashOpen, open, onToggleOpen, onSetNote, onToggleFruit, onAddExtra, onPay, onDeliver, onCancel }) {
+export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, onSetNote, onSetDelivery, onToggleFruit, onAddExtra, onPay, onDeliver, onCancel }) {
   const [confirm, setConfirm] = useState(null) // 'entregar' | 'cancelar' | null
   const [adding, setAdding] = useState(false)
   const [extra, setExtra] = useState('')
   const [editingNote, setEditingNote] = useState(false)
+  const [editingTime, setEditingTime] = useState(false)
+  const [dayDraft, setDayDraft] = useState('hoy')
+  const [timeDraft, setTimeDraft] = useState('')
+  const due = dueState(order, now)
+  const openTimeEditor = () => {
+    setDayDraft(order.date === todayISO() ? 'hoy' : order.date === tomorrowISO() ? 'manana' : 'otro')
+    setTimeDraft(order.time)
+    setEditingTime(true)
+  }
+  const saveTime = (time) => {
+    const date = dayDraft === 'hoy' ? todayISO() : dayDraft === 'manana' ? tomorrowISO() : order.date
+    onSetDelivery(date, time)
+    setEditingTime(false)
+  }
   const [noteDraft, setNoteDraft] = useState('')
 
   const done = order.fruits.filter((f) => f.checked).length
@@ -36,6 +50,13 @@ export default function OrderCard({ order, cashOpen, open, onToggleOpen, onSetNo
         <div className="min-w-0">
           <h2 className="truncate text-[20px] font-bold leading-tight">{order.customer}</h2>
           <p className="mt-0.5 truncate text-[15px] text-suave">{order.product} · {order.qty} {order.qty === 1 ? 'unidad' : 'unidades'}</p>
+          {due && !open && (
+            <p className={`mt-1 text-[15px] font-bold ${due.tone === 'suave' ? 'text-suave' : due.tone === 'rojo' ? 'text-rojo' : 'text-tinta'}`}>
+              {due.tone === 'suave' ? `Entrega ${due.label}` : (
+                <span className={`rounded-full px-2.5 py-0.5 ${due.tone === 'rojo' ? 'bg-rojo/12' : 'bg-mango'}`}>{due.label} · {deliveryText(order)}</span>
+              )}
+            </p>
+          )}
           {order.note && !open && <p className="mt-0.5 truncate text-[15px] font-semibold text-tinta">{order.note}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -49,6 +70,38 @@ export default function OrderCard({ order, cashOpen, open, onToggleOpen, onSetNo
 
       {open && (
       <div className="anim-open space-y-4 border-t border-borde p-4">
+      {editingTime ? (
+        <div className="space-y-2 rounded-[14px] bg-fondo p-3">
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Día de entrega">
+            {[['hoy', 'Hoy'], ['manana', 'Mañana']].map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={dayDraft === k}
+                onClick={() => setDayDraft(k)}
+                className={`min-h-12 rounded-[12px] border-2 font-bold ${dayDraft === k ? 'border-verde bg-verde text-white' : 'border-borde bg-white text-suave'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Field aria-label="Hora de entrega" type="time" value={timeDraft} autoFocus onChange={(e) => setTimeDraft(e.target.value)} />
+          <div className="grid grid-cols-3 gap-2">
+            <Button variant="outline" onClick={() => setEditingTime(false)}>Cancelar</Button>
+            <Button variant="dangerOutline" disabled={!order.time} className="disabled:opacity-40" onClick={() => saveTime('')}>Quitar</Button>
+            <Button variant="primary" disabled={!timeDraft} className="disabled:opacity-40" onClick={() => saveTime(timeDraft)}>Guardar</Button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={openTimeEditor} className="flex min-h-12 w-full items-center justify-between rounded-[14px] border-2 border-borde px-4 py-2 text-left">
+          <span className="font-semibold text-suave">Entrega</span>
+          <span className={`font-bold ${due?.tone === 'rojo' ? 'text-rojo' : ''}`}>
+            {order.time ? deliveryText(order) : '+ Agregar horario'}
+          </span>
+        </button>
+      )}
+
       {editingNote ? (
         <div className="space-y-2">
           <textarea

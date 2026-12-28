@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import OrderCard from '../components/OrderCard'
 import { Button, EmptyState } from '../components/ui'
+import { byDelivery } from '../format'
+import { useNow } from '../useNow'
 
 export default function Orders({ orders, cashOpen, actions, onNew }) {
   const [openId, setOpenId] = useState(null)
+  const now = useNow()
   return (
     <div className="space-y-4 px-4">
       <Button big variant="mango" onClick={onNew}>+ Nuevo pedido</Button>
@@ -12,15 +15,17 @@ export default function Orders({ orders, cashOpen, actions, onNew }) {
           <Button variant="primary" onClick={onNew}>Crear el primero</Button>
         </EmptyState>
       ) : (
-        orders.map((o, i) => (
+        [...orders].sort(byDelivery).map((o, i) => (
           <div key={o.id} className="anim-rise" style={{ '--d': `${Math.min(i, 8) * 45}ms` }}>
           <OrderCard
             order={o}
+            now={now}
             open={openId === o.id}
             onToggleOpen={() => setOpenId(openId === o.id ? null : o.id)}
             cashOpen={cashOpen}
             onToggleFruit={(i) => actions.toggleFruit(o.id, i)}
             onAddExtra={(name) => actions.addExtra(o.id, name)}
+            onSetDelivery={(date, time) => actions.setDelivery(o.id, date, time)}
             onSetNote={(n) => actions.setNote(o.id, n)}
             onPay={(m) => actions.pay(o.id, m)}
             onDeliver={(confirm) => actions.deliver(o.id, confirm)}

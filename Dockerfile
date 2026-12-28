@@ -15,7 +15,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 # 3) Imagen final: FrankenPHP (servidor web + PHP)
 FROM dunglas/frankenphp:1-php8.5
 WORKDIR /app
-RUN php -m | grep -q pdo_sqlite
+RUN php -m | grep -q pdo_sqlite && php -m | grep -q curl && php -m | grep -q openssl && php -m | grep -q mbstring
 COPY --from=vendor /usr/bin/composer /usr/bin/composer
 COPY --from=vendor /app/vendor ./vendor
 COPY . .

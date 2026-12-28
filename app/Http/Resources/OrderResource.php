@@ -22,6 +22,7 @@ class OrderResource extends JsonResource
             'total' => $this->total,
             'status' => $this->status,
             'delivery_date' => $this->delivery_date?->format('Y-m-d'),
+            'delivery_time' => $this->delivery_time,
             'delivered_at' => $this->delivered_at,
             'cancelled_at' => $this->cancelled_at,
             'fruits' => OrderFruitResource::collection($this->whenLoaded('fruits')),

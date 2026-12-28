@@ -136,6 +136,18 @@ Reglas:
 - No se puede cambiar la cantidad de un pedido ya cobrado.
 - Cancelar un pedido **ya cobrado** genera automáticamente un egreso de devolución (mismo medio) en la caja abierta; si no hay caja abierta, la cancelación se rechaza.
 
+### Horario de entrega y avisos push
+
+Los pedidos tienen un `delivery_time` opcional (`HH:MM`, hora del negocio) junto a `delivery_date`. Si lo tienen, el servidor avisa por notificación push a los dispositivos suscritos `ORDER_REMINDER_MINUTES` (30) minutos antes. Cada pedido avisa una sola vez; cambiar el horario rearma el aviso, y un pedido cargado ya dentro de la ventana no avisa.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/push/key` | Clave pública VAPID (`enabled` es false si el servidor no tiene claves) |
+| POST | `/api/push/subscribe` | Suscribe el dispositivo (`endpoint` y `keys.p256dh`/`keys.auth` de `PushSubscription.toJSON()`) |
+| POST | `/api/push/unsubscribe` | Quita el dispositivo (`endpoint`) |
+
+Puesta en marcha: `php artisan push:generate-keys` y copiar `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` al `.env` y a las variables de Railway. `BUSINESS_TIMEZONE` (por defecto Buenos Aires) define cómo se interpreta la hora. El aviso lo envía `php artisan orders:send-reminders`, programado cada minuto; `docker/start.sh` deja corriendo `schedule:work` junto al servidor (en local: `php artisan schedule:work`). Cada persona activa los avisos en su celular desde **Caja → Avisos de pedidos**. En iPhone hace falta iOS 16.4+ y la app agregada a la pantalla de inicio.
+
 ### Finanzas personales (gastos e ingresos de la pareja)
 
 Sección aparte de la caja del negocio: no la afecta ni se mezcla con ella. Ambas personas ven todos los movimientos y cada uno queda a nombre de quien lo cargó.

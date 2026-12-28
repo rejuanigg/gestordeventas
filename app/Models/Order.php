@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ class Order extends Model
 {
     protected $fillable = [
         'customer_name', 'product_id', 'quantity', 'note', 'unit_price', 'total',
-        'status', 'delivery_date', 'delivered_at', 'cancelled_at',
+        'status', 'delivery_date', 'delivery_time', 'delivered_at', 'cancelled_at',
     ];
 
     protected function casts(): array
@@ -25,6 +26,7 @@ class Order extends Model
             'delivery_date' => 'date:Y-m-d',
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'reminded_at' => 'datetime',
         ];
     }
 
@@ -41,6 +43,27 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
+    }
+
+    /** Momento exacto de entrega (hora del negocio), o null si el pedido no tiene horario. */
+    public function deliversAt(): ?CarbonImmutable
+    {
+        if ($this->delivery_time === null || $this->delivery_date === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse(
+            $this->delivery_date->format('Y-m-d').' '.$this->delivery_time,
+            config('orders.timezone'),
+        );
+    }
+
+    /** Si ya estamos dentro de la ventana del aviso (o más allá), no tiene sentido avisar después. */
+    public function reminderWindowOpen(): bool
+    {
+        $at = $this->deliversAt();
+
+        return $at !== null && now()->greaterThanOrEqualTo($at->subMinutes(config('orders.reminder_minutes')));
     }
 
     public function isPending(): bool

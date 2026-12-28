@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { hour, money, shortDate } from '../format'
 import { Button, Card, Field } from '../components/ui'
+import { disablePush, enablePush, pushActive, pushUnavailableReason } from '../push'
+import { playSound, setSoundOn, soundOn } from '../sound'
 
 function Movement({ m }) {
   const out = m.type === 'egreso'
@@ -14,6 +16,77 @@ function Movement({ m }) {
         {out ? '− ' : '+ '}{money(m.amount)}
       </span>
     </li>
+  )
+}
+
+function SoundToggle() {
+  const [on, setOn] = useState(soundOn())
+  const toggle = () => {
+    const next = !on
+    setSoundOn(next)
+    setOn(next)
+    if (next) playSound('ingreso') // vista previa
+  }
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={toggle}
+      className="flex min-h-14 w-full items-center justify-between rounded-[16px] bg-white px-4 font-semibold"
+    >
+      Sonido de ingresos y egresos
+      <span className={`relative h-8 w-14 rounded-full transition-colors duration-200 ${on ? 'bg-verde' : 'bg-borde'}`}>
+        <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-7' : 'left-1'}`} />
+      </span>
+    </button>
+  )
+}
+
+function Switch({ on }) {
+  return (
+    <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-verde' : 'bg-borde'}`}>
+      <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-7' : 'left-1'}`} />
+    </span>
+  )
+}
+
+// Avisos de pedidos próximos a su hora (notificación push en este dispositivo).
+function PushToggle() {
+  const [on, setOn] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const unavailable = pushUnavailableReason()
+
+  useEffect(() => { pushActive().then(setOn).catch(() => {}) }, [])
+
+  const toggle = async () => {
+    setBusy(true)
+    setMessage('')
+    try {
+      if (on) { await disablePush(); setOn(false) } else { await enablePush(); setOn(true) }
+    } catch (e) {
+      setMessage(e.message || 'No se pudo cambiar el aviso.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={Boolean(unavailable) || busy}
+        onClick={toggle}
+        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[16px] bg-white px-4 text-left font-semibold disabled:opacity-50"
+      >
+        <span>Avisos de pedidos<span className="block text-[15px] font-normal text-suave">30 min antes de la hora de entrega</span></span>
+        <Switch on={on} />
+      </button>
+      {(unavailable || message) && <p className="px-1 text-[15px] font-semibold text-rojo">{unavailable || message}</p>}
+    </div>
   )
 }
 
@@ -73,6 +146,8 @@ export default function Cash({ register, movements, closed, onOpen, onClose, onM
           <Button big disabled={busy} className="disabled:opacity-40" onClick={() => run(() => onOpen(opening))}>Abrir caja</Button>
         </Card>
         <ClosedList closed={closed} />
+        <PushToggle />
+        <SoundToggle />
         <LogoutLink onLogout={onLogout} />
       </div>
     )
@@ -126,6 +201,8 @@ export default function Cash({ register, movements, closed, onOpen, onClose, onM
       )}
 
       <ClosedList closed={closed} />
+      <PushToggle />
+      <SoundToggle />
       <LogoutLink onLogout={onLogout} />
     </div>
   )
