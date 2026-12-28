@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { playIntro } from '../sound'
 
 // Entrada de la app: logo, "Ensaladas de fruta" que se transforma en LUJU y desaparece sola.
 // Se puede saltar con un toque.
@@ -6,6 +7,7 @@ export default function Splash() {
   const [gone, setGone] = useState(false)
 
   useEffect(() => {
+    playIntro(1.9) // la primera letra aparece a los 1,9 s
     const t = setTimeout(() => setGone(true), 3300)
     return () => clearTimeout(t)
   }, [])

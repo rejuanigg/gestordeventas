@@ -34,6 +34,48 @@ const SOUNDS = {
   },
 }
 
+// Melodía de entrada: un barrido suave con el logo y cuatro notas ascendentes (Do-Mi-Sol-Do)
+// al ritmo en que aparecen las letras de LUJU. `delay` = segundos hasta la primera letra.
+function bell(ac, freq, start, length, volume) {
+  tone(ac, { freq, start, length, volume })
+  tone(ac, { freq: freq * 2, start, length: length * 0.55, volume: volume * 0.25 }) // brillo
+}
+
+function scheduleIntro(ac, delay) {
+  if (delay > 0.6) {
+    const osc = ac.createOscillator()
+    const gain = ac.createGain()
+    const t = ac.currentTime + 0.15
+    osc.frequency.setValueAtTime(330, t)
+    osc.frequency.exponentialRampToValueAtTime(660, t + 0.8)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.05, t + 0.35)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9)
+    osc.connect(gain).connect(ac.destination)
+    osc.start(t)
+    osc.stop(t + 1)
+  }
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(ac, f, delay + i * 0.09, i === 3 ? 1.4 : 0.7, 0.16))
+  tone(ac, { freq: 1318.5, start: delay + 0.3, length: 1.0, volume: 0.035 }) // destello final
+}
+
+let introDone = false
+
+// Si el navegador deja sonar sin tocar nada, suena de inmediato; si no, al primer toque.
+export function playIntro(delay) {
+  if (introDone || !soundOn()) return
+  introDone = true
+  try {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)()
+    if (ctx.state === 'running') return scheduleIntro(ctx, delay)
+    const unlock = () => ctx.resume().then(() => scheduleIntro(ctx, 0)).catch(() => {})
+    window.addEventListener('pointerdown', unlock, { once: true })
+    window.addEventListener('keydown', unlock, { once: true })
+  } catch {
+    // Sin audio disponible: la app sigue igual.
+  }
+}
+
 export function playSound(kind) {
   if (!soundOn()) return
   try {
