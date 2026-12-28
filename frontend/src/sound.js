@@ -6,7 +6,7 @@ export const soundOn = () => localStorage.getItem(KEY) !== 'off'
 export const setSoundOn = (on) => localStorage.setItem(KEY, on ? 'on' : 'off')
 
 // Una nota con ataque rápido y caída suave.
-function tone(ac, { freq, start, length, volume, type = 'sine' }) {
+function tone(ac, { freq, start, length, volume, type = 'sine', out = ac.destination }) {
   const osc = ac.createOscillator()
   const gain = ac.createGain()
   osc.type = type
@@ -15,7 +15,7 @@ function tone(ac, { freq, start, length, volume, type = 'sine' }) {
   gain.gain.setValueAtTime(0.0001, t)
   gain.gain.exponentialRampToValueAtTime(volume, t + 0.012)
   gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
-  osc.connect(gain).connect(ac.destination)
+  osc.connect(gain).connect(out)
   osc.start(t)
   osc.stop(t + length + 0.05)
 }
@@ -34,29 +34,66 @@ const SOUNDS = {
   },
 }
 
-// Melodía de entrada: un barrido suave con el logo y cuatro notas ascendentes (Do-Mi-Sol-Do)
-// al ritmo en que aparecen las letras de LUJU. `delay` = segundos hasta la primera letra.
-function bell(ac, freq, start, length, volume) {
-  tone(ac, { freq, start, length, volume })
-  tone(ac, { freq: freq * 2, start, length: length * 0.55, volume: volume * 0.25 }) // brillo
+// Melodía de entrada: los primeros cuatro compases de la partitura (Sol mayor, 2/4, negra = 100).
+// El pentagrama va con "8va": suena una octava más alta de lo escrito. Cada nota: [frecuencia, tiempo en negras, duración].
+const BEAT = 60 / 100
+const F = { D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66 }
+const MELODY = [
+  [F.D5, 0, 0.5], [F.E5, 0.5, 0.5], [F.Fs5, 1, 0.5], [F.G5, 1.5, 0.5], // compás 1: las cuatro letras de LUJU
+  [F.A5, 2, 1], [F.D6, 3, 1], // compás 2
+  [F.C6, 4, 1], [F.B5, 5, 0.5], [F.C6, 5.5, 0.25], [F.B5, 5.75, 0.25], // compás 3
+  [F.A5, 6, 1], [F.G5, 7, 1.2], // compás 4
+]
+// Acompañamiento de la mano izquierda: Sol (compases 1-2) y Fa# disminuido (3-4), sostenidos.
+const CHORDS = [
+  { beat: 0, notes: [196, 246.94, 293.66] },
+  { beat: 4, notes: [185, 220, 261.63] },
+]
+
+// Tiempos de la pantalla de entrada (segundos): la primera nota coincide con la primera letra.
+export const INTRO = {
+  start: 1.5, // la melodía arranca cuando termina "Ensaladas de fruta"
+  step: BEAT / 2, // una corchea entre letra y letra
+  duration: 8 * BEAT, // cuatro compases de 2/4
 }
 
-function scheduleIntro(ac, delay) {
-  if (delay > 0.6) {
-    const osc = ac.createOscillator()
-    const gain = ac.createGain()
-    const t = ac.currentTime + 0.15
-    osc.frequency.setValueAtTime(330, t)
-    osc.frequency.exponentialRampToValueAtTime(660, t + 0.8)
-    gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(0.05, t + 0.35)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9)
-    osc.connect(gain).connect(ac.destination)
-    osc.start(t)
-    osc.stop(t + 1)
+let master
+
+function scheduleIntro(ac) {
+  master = ac.createGain()
+  master.connect(ac.destination)
+  const out = master
+
+  // Barrido suave mientras entra el logo.
+  const sweep = ac.createOscillator()
+  const sg = ac.createGain()
+  const t = ac.currentTime + 0.15
+  sweep.frequency.setValueAtTime(330, t)
+  sweep.frequency.exponentialRampToValueAtTime(660, t + 0.8)
+  sg.gain.setValueAtTime(0.0001, t)
+  sg.gain.exponentialRampToValueAtTime(0.05, t + 0.35)
+  sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9)
+  sweep.connect(sg).connect(out)
+  sweep.start(t)
+  sweep.stop(t + 1)
+
+  for (const [freq, beat, beats] of MELODY) {
+    const start = INTRO.start + beat * BEAT
+    const length = Math.max(beats * BEAT * 1.8, 0.55)
+    tone(ac, { freq, start, length, volume: 0.15, out })
+    tone(ac, { freq: freq * 2, start, length: length * 0.5, volume: 0.035, out }) // brillo
   }
-  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(ac, f, delay + i * 0.09, i === 3 ? 1.4 : 0.7, 0.16))
-  tone(ac, { freq: 1318.5, start: delay + 0.3, length: 1.0, volume: 0.035 }) // destello final
+  for (const { beat, notes } of CHORDS) {
+    for (const freq of notes) tone(ac, { freq, start: INTRO.start + beat * BEAT, length: 4 * BEAT + 0.3, volume: 0.04, type: 'triangle', out })
+  }
+}
+
+// Corta la melodía (al saltar la pantalla de entrada).
+export function stopIntro() {
+  if (!master || !ctx) return
+  master.gain.cancelScheduledValues(ctx.currentTime)
+  master.gain.setValueAtTime(master.gain.value, ctx.currentTime)
+  master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.25)
 }
 
 let introStarted = false
@@ -72,13 +109,13 @@ export function introCanAutoplay() {
   }
 }
 
-// Toca la melodía; `delay` = segundos hasta la primera letra. Llamar dentro de un toque si estaba bloqueado.
-export function playIntro(delay) {
+// Toca la melodía. Llamar dentro de un toque si el navegador la tenía bloqueada.
+export function playIntro() {
   if (introStarted || !soundOn()) return
   introStarted = true
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)()
-    ctx.resume().then(() => scheduleIntro(ctx, delay)).catch(() => {})
+    ctx.resume().then(() => scheduleIntro(ctx)).catch(() => {})
   } catch {
     // Sin audio disponible: la app sigue igual.
   }
