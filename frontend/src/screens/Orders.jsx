@@ -12,9 +12,9 @@ export default function Orders({ orders, cashOpen, actions, onNew }) {
           <Button variant="primary" onClick={onNew}>Crear el primero</Button>
         </EmptyState>
       ) : (
-        orders.map((o) => (
+        orders.map((o, i) => (
+          <div key={o.id} className="anim-rise" style={{ '--d': `${Math.min(i, 8) * 45}ms` }}>
           <OrderCard
-            key={o.id}
             order={o}
             open={openId === o.id}
             onToggleOpen={() => setOpenId(openId === o.id ? null : o.id)}
@@ -26,6 +26,7 @@ export default function Orders({ orders, cashOpen, actions, onNew }) {
             onDeliver={(confirm) => actions.deliver(o.id, confirm)}
             onCancel={() => actions.cancel(o.id)}
           />
+          </div>
         ))
       )}
     </div>

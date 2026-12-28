@@ -48,7 +48,7 @@ export default function OrderCard({ order, cashOpen, open, onToggleOpen, onSetNo
       </button>
 
       {open && (
-      <div className="space-y-4 border-t border-borde p-4">
+      <div className="anim-open space-y-4 border-t border-borde p-4">
       {editingNote ? (
         <div className="space-y-2">
           <textarea

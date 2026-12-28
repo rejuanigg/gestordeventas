@@ -19,7 +19,7 @@ export default function BottomNav({ active, onChange }) {
                 type="button"
                 onClick={() => onChange(id)}
                 aria-current={on ? 'page' : undefined}
-                className={`flex min-h-16 w-full flex-col items-center justify-center gap-0.5 rounded-[16px] text-[14px] font-bold transition ${
+                className={`flex min-h-16 w-full flex-col items-center justify-center gap-0.5 rounded-[16px] text-[14px] font-bold transition duration-200 active:scale-95 ${
                   on ? 'bg-verde text-white' : 'text-suave active:bg-fondo'
                 }`}
               >

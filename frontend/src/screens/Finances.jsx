@@ -51,7 +51,7 @@ function Navigator({ view, onView }) {
 function Bar({ value, max, className = 'bg-verde' }) {
   return (
     <div className="h-2 overflow-hidden rounded-full bg-fondo">
-      <div className={`h-full rounded-full ${className}`} style={{ width: `${max > 0 ? Math.max((value / max) * 100, value > 0 ? 3 : 0) : 0}%` }} />
+      <div className={`anim-grow-x h-full rounded-full ${className}`} style={{ width: `${max > 0 ? Math.max((value / max) * 100, value > 0 ? 3 : 0) : 0}%` }} />
     </div>
   )
 }
@@ -65,7 +65,7 @@ function DayChart({ days, kind, onPick }) {
     <Card as="div" className="space-y-2">
       <p className="text-[15px] font-semibold text-suave">Gastos por día</p>
       <div className="flex h-32 items-end gap-[3px]">
-        {days.map((d) => {
+        {days.map((d, i) => {
           const v = Number(d.expenses)
           return (
             <button
@@ -77,8 +77,8 @@ function DayChart({ days, kind, onPick }) {
               className="flex h-full min-w-0 flex-1 flex-col justify-end disabled:cursor-default"
             >
               <span
-                className={`block w-full rounded-t-[4px] ${d.date === today ? 'bg-mango' : 'bg-verde'}`}
-                style={{ height: v > 0 ? `${Math.max((v / max) * 100, 4)}%` : '2px', opacity: v > 0 ? 1 : 0.2 }}
+                className={`anim-grow-y block w-full rounded-t-[4px] ${d.date === today ? 'bg-mango' : 'bg-verde'}`}
+                style={{ '--d': `${Math.min(i, 31) * 15}ms`, height: v > 0 ? `${Math.max((v / max) * 100, 4)}%` : '2px', opacity: v > 0 ? 1 : 0.2 }}
               />
             </button>
           )

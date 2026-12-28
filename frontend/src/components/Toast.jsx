@@ -16,7 +16,7 @@ export default function Toast({ message, onClose }) {
         type="button"
         role="status"
         onClick={onClose}
-        className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[16px] bg-tinta px-4 text-left font-semibold text-white shadow-lg"
+        className="anim-toast flex min-h-14 w-full items-center justify-between gap-3 rounded-[16px] bg-tinta px-4 text-left font-semibold text-white shadow-lg"
       >
         <span>{message}</span>
         <IconClose width={20} height={20} className="shrink-0 opacity-70" />

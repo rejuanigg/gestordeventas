@@ -13,7 +13,7 @@ export default function FruitButton({ fruit, onToggle }) {
           : 'border-verde/40 bg-white text-tinta active:bg-fondo'
       }`}
     >
-      {checked && <IconCheck width={18} height={18} />}
+      {checked && <span className="anim-pop flex"><IconCheck width={18} height={18} /></span>}
       <span>{name}</span>
       {extra && <span className="rounded-full bg-mango px-1.5 text-[12px] font-bold text-tinta">Extra</span>}
     </button>

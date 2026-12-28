@@ -32,3 +32,39 @@ body {
   button { cursor: pointer; }
   button:focus-visible, input:focus-visible { outline: 3px solid var(--color-mango); outline-offset: 2px; }
 }
+
+/* ---------- Animaciones (suaves, sin dependencias) ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.anim-screen { animation: rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-rise { animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.anim-open { animation: open 0.25s ease-out both; }
+.anim-pop { animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.anim-grow-x { transform-origin: left; animation: grow-x 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.anim-grow-y { transform-origin: bottom; animation: grow-y 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.anim-toast { animation: toast-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Pantalla de entrada: el logo aparece, "Ensaladas de fruta" se disuelve y queda LUJU. */
+@keyframes splash-logo { 0% { opacity: 0; transform: scale(0.7) rotate(-6deg); } 60% { opacity: 1; transform: scale(1.04) rotate(1deg); } 100% { opacity: 1; transform: none; } }
+@keyframes splash-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes splash-old { 0% { opacity: 0; transform: translateY(8px); filter: blur(4px); } 25%, 60% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-8px); filter: blur(6px); } }
+@keyframes splash-letter { 0% { opacity: 0; transform: translateY(18px) scale(0.8); filter: blur(6px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+
+.splash { animation: splash-out 0.5s ease-in 2.7s both; }
+.splash-logo { animation: splash-logo 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.splash-logo > img { animation: splash-float 3s ease-in-out 0.8s infinite; }
+.splash-old { animation: splash-old 1.7s ease-in-out 0.6s both; }
+.splash-letter { display: inline-block; animation: splash-letter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1.9s + var(--i) * 0.09s); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .splash { animation: splash-out 0.2s ease-in 0.6s both !important; }
+  .splash-old { display: none; }
+}

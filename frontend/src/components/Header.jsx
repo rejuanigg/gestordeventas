@@ -12,7 +12,7 @@ export default function Header({ title, cashOpen, onBack }) {
         <h1 className="truncate text-[28px] font-bold leading-tight">{title}</h1>
       </div>
       <span
-        className={`shrink-0 rounded-full px-3 py-1.5 text-[15px] font-bold ${
+        className={`shrink-0 rounded-full px-3 py-1.5 text-[15px] font-bold transition-colors duration-300 ${
           cashOpen ? 'bg-verde text-white' : 'bg-rojo/12 text-rojo'
         }`}
       >

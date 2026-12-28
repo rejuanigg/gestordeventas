@@ -1,6 +1,6 @@
 // Service worker mínimo: la app necesita internet para los datos (API),
 // pero la "cáscara" (HTML, JS, CSS) queda en caché para abrir rápido.
-const CACHE = 'ensaladas-v2'
+const CACHE = 'ensaladas-v3'
 
 self.addEventListener('install', () => self.skipWaiting())
 

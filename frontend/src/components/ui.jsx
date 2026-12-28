@@ -15,7 +15,7 @@ export function Button({ variant = 'primary', big = false, className = '', ...pr
     <button
       type="button"
       {...props}
-      className={`flex w-full items-center justify-center gap-2 rounded-[16px] px-4 font-bold transition ${
+      className={`flex w-full items-center justify-center gap-2 rounded-[16px] px-4 font-bold transition active:scale-[0.98] ${
         big ? 'min-h-16 text-[19px]' : 'min-h-12 text-[17px]'
       } ${variants[variant]} ${className}`}
     />

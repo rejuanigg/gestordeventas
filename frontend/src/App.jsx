@@ -6,6 +6,7 @@ import Toast from './components/Toast'
 import { parseAmount, todayISO, toMovement, toOrder } from './format'
 import Cash from './screens/Cash'
 import Finances from './screens/Finances'
+import Splash from './components/Splash'
 import Login from './screens/Login'
 import NewOrder from './screens/NewOrder'
 import Orders from './screens/Orders'
@@ -14,6 +15,15 @@ import ProductDetail from './screens/ProductDetail'
 import Products from './screens/Products'
 
 export default function App() {
+  return (
+    <>
+      <Splash />
+      <Root />
+    </>
+  )
+}
+
+function Root() {
   const [logged, setLogged] = useState(Boolean(getToken()))
 
   const logout = useCallback(() => { setToken(null); setLogged(false) }, [])
@@ -262,7 +272,7 @@ function Main({ onLogout }) {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[390px] bg-fondo pb-[120px]">
       <Header title={title} cashOpen={Boolean(register)} onBack={onBack} />
-      <main>{screen}</main>
+      <main key={`${tab}-${sub?.producto ?? sub ?? ''}`} className="anim-screen">{screen}</main>
       <Toast message={toast} onClose={closeToast} />
       <BottomNav active={tab} onChange={go} />
     </div>
