@@ -46,7 +46,7 @@ export default function NewProduct({ onCreate, onError }) {
         </ul>
         <div className="flex gap-2">
           <Field aria-label="Agregar fruta" placeholder="Agregar una fruta" value={fruit} onChange={(e) => setFruit(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addFruit()} className="min-h-12" />
-          <button type="button" onClick={addFruit} className="min-h-12 shrink-0 rounded-[14px] bg-verde px-5 font-bold text-white active:brightness-90">Agregar</button>
+          <button type="button" onClick={addFruit} className="min-h-12 shrink-0 rounded-[14px] bg-ciruela px-5 font-bold text-white active:brightness-90">Agregar</button>
         </div>
       </Card>
 

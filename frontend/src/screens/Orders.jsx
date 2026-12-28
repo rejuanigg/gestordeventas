@@ -18,7 +18,7 @@ export default function Orders({ orders, cashOpen, actions, onNew }) {
   let order = 0
   return (
     <div className="space-y-4 px-4">
-      <Button big variant="mango" onClick={onNew}>+ Nuevo pedido</Button>
+      <Button big variant="naranja" onClick={onNew}>+ Nuevo pedido</Button>
       {orders.length === 0 ? (
         <EmptyState title="Sin pedidos pendientes" text="Cuando crees un pedido nuevo va a aparecer acá.">
           <Button variant="primary" onClick={onNew}>Crear el primero</Button>

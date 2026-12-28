@@ -3,13 +3,13 @@
 
 @theme {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --color-fondo: #f2f5ee;
-  --color-tinta: #17251c;
-  --color-verde: #17663a;
-  --color-mango: #ffb627;
-  --color-rojo: #a8261b;
-  --color-suave: #5d6b62;
-  --color-borde: #dbe3d6;
+  --color-fondo: #f6e9f1;
+  --color-tinta: #2b1e2c;
+  --color-ciruela: #9b4ba0;
+  --color-naranja: #f7935f;
+  --color-rojo: #c4302b;
+  --color-suave: #75657a;
+  --color-borde: #e8d5e2;
   --radius-tarjeta: 18px;
   --radius-control: 14px;
 }
@@ -30,7 +30,7 @@ body {
 @layer base {
   button, input { font-family: inherit; }
   button { cursor: pointer; }
-  button:focus-visible, input:focus-visible { outline: 3px solid var(--color-mango); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--color-naranja); outline-offset: 2px; }
 }
 
 /* ---------- Animaciones (suaves, sin dependencias) ---------- */

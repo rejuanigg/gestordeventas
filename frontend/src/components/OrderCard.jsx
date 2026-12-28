@@ -53,7 +53,7 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
           {due && !open && (
             <p className={`mt-1 text-[15px] font-bold ${due.tone === 'suave' ? 'text-suave' : due.tone === 'rojo' ? 'text-rojo' : 'text-tinta'}`}>
               {due.tone === 'suave' ? `Entrega ${due.label}` : (
-                <span className={`rounded-full px-2.5 py-0.5 ${due.tone === 'rojo' ? 'bg-rojo/12' : 'bg-mango'}`}>{due.label} · {deliveryText(order)}</span>
+                <span className={`rounded-full px-2.5 py-0.5 ${due.tone === 'rojo' ? 'bg-rojo/12' : 'bg-naranja'}`}>{due.label} · {deliveryText(order)}</span>
               )}
             </p>
           )}
@@ -62,7 +62,7 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
         <div className="flex shrink-0 items-center gap-3">
           <div className="text-right">
             <p className="text-[20px] font-bold leading-tight">{money(order.total)}</p>
-            <p className={`mt-0.5 text-[15px] font-bold ${missing === 0 ? 'text-verde' : 'text-suave'}`}>{done} de {order.fruits.length}{order.paid ? ' · Pagado' : ''}</p>
+            <p className={`mt-0.5 text-[15px] font-bold ${missing === 0 ? 'text-ciruela' : 'text-suave'}`}>{done} de {order.fruits.length}{order.paid ? ' · Pagado' : ''}</p>
           </div>
           <span aria-hidden="true" className={`text-suave transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
         </div>
@@ -79,9 +79,9 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
           </div>
         </div>
       ) : (
-        <button type="button" onClick={openTimeEditor} className="flex min-h-12 w-full items-center justify-between rounded-[14px] border-2 border-borde px-4 py-2 text-left">
-          <span className="font-semibold text-suave">Entrega</span>
-          <span className={`font-bold ${due?.tone === 'rojo' ? 'text-rojo' : ''}`}>
+        <button type="button" onClick={openTimeEditor} className="flex min-h-12 w-full items-center justify-between gap-4 rounded-[14px] border-2 border-borde px-4 py-2 text-left">
+          <span className="shrink-0 font-semibold text-suave">Entrega</span>
+          <span className={`text-right font-bold ${due?.tone === 'rojo' ? 'text-rojo' : ''}`}>
             {dayLabel(order.date)}{order.time ? ` · ${order.time}` : ''}
           </span>
         </button>
@@ -97,7 +97,7 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
             value={noteDraft}
             onChange={(e) => setNoteDraft(e.target.value)}
             placeholder="Ubicación, aclaraciones…"
-            className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] focus:border-verde"
+            className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] focus:border-ciruela"
           />
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={() => setEditingNote(false)}>Cancelar</Button>
@@ -108,7 +108,7 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
         <button
           type="button"
           onClick={() => { setNoteDraft(order.note); setEditingNote(true) }}
-          className="block min-h-12 w-full rounded-[14px] bg-mango/20 px-4 py-3 text-left"
+          className="block min-h-12 w-full rounded-[14px] bg-naranja/20 px-4 py-3 text-left"
         >
           {order.note
             ? <span className="whitespace-pre-wrap">{order.note}</span>
@@ -125,16 +125,16 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
       {adding ? (
         <div className="flex gap-2">
           <Field aria-label="Fruta extra" placeholder="Fruta extra" value={extra} autoFocus onChange={(e) => setExtra(e.target.value)} className="min-h-12" />
-          <button type="button" onClick={submitExtra} className="min-h-12 shrink-0 rounded-[14px] bg-verde px-5 font-bold text-white active:brightness-90">Agregar</button>
+          <button type="button" onClick={submitExtra} className="min-h-12 shrink-0 rounded-[14px] bg-ciruela px-5 font-bold text-white active:brightness-90">Agregar</button>
         </div>
       ) : (
         <Button variant="soft" onClick={() => setAdding(true)}>+ Extra</Button>
       )}
 
       {order.paid ? (
-        <div className="flex min-h-12 items-center justify-between rounded-[14px] bg-verde/10 px-4">
-          <Tag tone="verde">Pagado</Tag>
-          <span className="font-semibold text-verde">{order.paid}</span>
+        <div className="flex min-h-12 items-center justify-between rounded-[14px] bg-ciruela/10 px-4">
+          <Tag tone="ciruela">Pagado</Tag>
+          <span className="font-semibold text-ciruela">{order.paid}</span>
         </div>
       ) : (
         <div className="grid grid-cols-[1.15fr_1fr] gap-2">
@@ -144,7 +144,7 @@ export default function OrderCard({ order, cashOpen, open, now, onToggleOpen, on
         </div>
       )}
 
-      <Button big variant={confirm === 'entregar' ? 'mango' : 'primary'} onClick={deliver}>
+      <Button big variant={confirm === 'entregar' ? 'naranja' : 'primary'} onClick={deliver}>
         {confirm === 'entregar' ? `Faltan ${missing}: tocá para confirmar` : 'Entregado'}
       </Button>
 

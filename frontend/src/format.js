@@ -119,7 +119,7 @@ export const dueState = (o, now = Date.now()) => {
   }
   const minutes = Math.round((at.getTime() - now) / MIN)
   if (minutes < 0) return { tone: 'rojo', label: minutes > -60 ? `Hace ${-minutes} min` : 'Atrasado' }
-  if (minutes <= 30) return { tone: 'mango', label: minutes === 0 ? 'Ahora' : `En ${minutes} min` }
+  if (minutes <= 30) return { tone: 'naranja', label: minutes === 0 ? 'Ahora' : `En ${minutes} min` }
   return { tone: 'suave', label: deliveryText(o) }
 }
 

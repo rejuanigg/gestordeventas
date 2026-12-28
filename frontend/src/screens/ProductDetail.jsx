@@ -14,7 +14,7 @@ function Tabs({ value, onChange }) {
           aria-selected={value === t}
           type="button"
           onClick={() => onChange(t)}
-          className={`min-h-12 rounded-[13px] font-bold ${value === t ? 'bg-white text-verde shadow-sm' : 'text-suave'}`}
+          className={`min-h-12 rounded-[13px] font-bold ${value === t ? 'bg-white text-ciruela shadow-sm' : 'text-suave'}`}
         >
           {t}
         </button>
@@ -118,7 +118,7 @@ export default function ProductDetail({ product, pendingOrders, onAddFruit, onRe
 
         <div className="flex gap-2">
           <Field aria-label="Agregar fruta" placeholder="Agregar una fruta" value={fruit} onChange={(e) => setFruit(e.target.value)} className="min-h-12" />
-          <button type="button" onClick={add} className="min-h-12 shrink-0 rounded-[14px] bg-verde px-5 font-bold text-white active:brightness-90">Agregar</button>
+          <button type="button" onClick={add} className="min-h-12 shrink-0 rounded-[14px] bg-ciruela px-5 font-bold text-white active:brightness-90">Agregar</button>
         </div>
         <p className="text-[15px] text-suave">Los cambios no afectan a los pedidos ya creados.</p>
         <button
@@ -144,7 +144,7 @@ export default function ProductDetail({ product, pendingOrders, onAddFruit, onRe
               </div>
               <div className="text-right">
                 <p className="text-[19px] font-bold">{money(o.total)}</p>
-                {o.paid && <Tag tone="verde">Pagado</Tag>}
+                {o.paid && <Tag tone="ciruela">Pagado</Tag>}
               </div>
             </Card>
           ))

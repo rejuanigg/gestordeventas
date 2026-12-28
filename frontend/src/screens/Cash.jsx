@@ -12,7 +12,7 @@ function Movement({ m }) {
         <p className="truncate font-semibold">{m.text}</p>
         <p className="text-[15px] text-suave">{m.time}</p>
       </div>
-      <span className={`shrink-0 text-[19px] font-bold ${out ? 'text-rojo' : 'text-verde'}`}>
+      <span className={`shrink-0 text-[19px] font-bold ${out ? 'text-rojo' : 'text-ciruela'}`}>
         {out ? '− ' : '+ '}{money(m.amount)}
       </span>
     </li>
@@ -36,7 +36,7 @@ function SoundToggle() {
       className="flex min-h-14 w-full items-center justify-between rounded-[16px] bg-white px-4 font-semibold"
     >
       Sonido de ingresos y egresos
-      <span className={`relative h-8 w-14 rounded-full transition-colors duration-200 ${on ? 'bg-verde' : 'bg-borde'}`}>
+      <span className={`relative h-8 w-14 rounded-full transition-colors duration-200 ${on ? 'bg-ciruela' : 'bg-borde'}`}>
         <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-7' : 'left-1'}`} />
       </span>
     </button>
@@ -45,7 +45,7 @@ function SoundToggle() {
 
 function Switch({ on }) {
   return (
-    <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-verde' : 'bg-borde'}`}>
+    <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-ciruela' : 'bg-borde'}`}>
       <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-7' : 'left-1'}`} />
     </span>
   )
@@ -110,7 +110,7 @@ function ClosedList({ closed }) {
             <Card key={c.id} as="article" className="space-y-1">
               <div className="flex items-baseline justify-between">
                 <p className="text-[19px] font-bold">{shortDate(c.closed_at)}</p>
-                <p className={`font-bold ${diff === 0 ? 'text-verde' : 'text-rojo'}`}>
+                <p className={`font-bold ${diff === 0 ? 'text-ciruela' : 'text-rojo'}`}>
                   {diff === 0 ? 'Sin diferencia' : `Diferencia ${diff < 0 ? '− ' : '+ '}${money(Math.abs(diff))}`}
                 </p>
               </div>
@@ -167,7 +167,7 @@ export default function Cash({ register, movements, closed, onOpen, onClose, onM
         <p className="mt-1 text-[40px] font-bold leading-none">{money(sm.expected_cash)}</p>
         <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3">
           <span className="text-white/70">Transferencias</span>
-          <span className="text-[19px] font-bold text-mango">{money(sm.transfers_net)}</span>
+          <span className="text-[19px] font-bold text-naranja">{money(sm.transfers_net)}</span>
         </div>
         <p className="mt-2 text-[15px] text-white/60">Inicial {money(register.opening_amount)} · abierta {hour(register.opened_at)}</p>
       </section>

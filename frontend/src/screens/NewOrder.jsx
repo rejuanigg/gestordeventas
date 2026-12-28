@@ -30,11 +30,11 @@ export default function NewOrder({ products, onCreate }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setSelected(p.id)}
-                className={`block w-full rounded-[18px] border-2 bg-white p-4 text-left transition ${on ? 'border-verde bg-verde/5' : 'border-transparent'}`}
+                className={`block w-full rounded-[18px] border-2 bg-white p-4 text-left transition ${on ? 'border-ciruela bg-ciruela/5' : 'border-transparent'}`}
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="text-[20px] font-bold">{p.name}</span>
-                  <span className="text-[20px] font-bold text-verde">{money(p.price)}</span>
+                  <span className="text-[20px] font-bold text-ciruela">{money(p.price)}</span>
                 </span>
                 <span className="mt-1 block text-suave">{p.fruits.map((f) => f.name).join(', ')}</span>
               </button>
@@ -56,7 +56,7 @@ export default function NewOrder({ products, onCreate }) {
           placeholder="Ej: Calle Mitre 123, timbre 2B. Sin banana."
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] placeholder:text-suave/70 focus:border-verde"
+          className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] placeholder:text-suave/70 focus:border-ciruela"
         />
       </label>
 

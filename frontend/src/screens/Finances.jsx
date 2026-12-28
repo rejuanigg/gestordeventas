@@ -15,7 +15,7 @@ function Segmented({ value, onChange }) {
           role="radio"
           aria-checked={value === k}
           onClick={() => onChange(k)}
-          className={`min-h-12 rounded-[12px] font-bold ${value === k ? 'bg-verde text-white' : 'text-suave'}`}
+          className={`min-h-12 rounded-[12px] font-bold ${value === k ? 'bg-ciruela text-white' : 'text-suave'}`}
         >
           {label}
         </button>
@@ -25,7 +25,7 @@ function Segmented({ value, onChange }) {
 }
 
 function Navigator({ view, onView }) {
-  const btn = 'flex h-12 w-12 items-center justify-center rounded-[14px] bg-white text-verde active:bg-fondo disabled:opacity-30'
+  const btn = 'flex h-12 w-12 items-center justify-center rounded-[14px] bg-white text-ciruela active:bg-fondo disabled:opacity-30'
   const go = (delta) => onView({ ...view, date: shiftPeriod(view.kind, view.date, delta) })
   const latest = isLatestPeriod(view.kind, view.date)
   return (
@@ -36,7 +36,7 @@ function Navigator({ view, onView }) {
       <div className="text-center">
         <p className="text-[19px] font-bold leading-tight">{periodLabel(view.kind, view.date)}</p>
         {!latest && (
-          <button type="button" onClick={() => onView({ ...view, date: todayISO() })} className="text-[15px] font-semibold text-verde underline underline-offset-4">
+          <button type="button" onClick={() => onView({ ...view, date: todayISO() })} className="text-[15px] font-semibold text-ciruela underline underline-offset-4">
             Volver a hoy
           </button>
         )}
@@ -48,7 +48,7 @@ function Navigator({ view, onView }) {
   )
 }
 
-function Bar({ value, max, className = 'bg-verde' }) {
+function Bar({ value, max, className = 'bg-ciruela' }) {
   return (
     <div className="h-2 overflow-hidden rounded-full bg-fondo">
       <div className={`anim-grow-x h-full rounded-full ${className}`} style={{ width: `${max > 0 ? Math.max((value / max) * 100, value > 0 ? 3 : 0) : 0}%` }} />
@@ -77,7 +77,7 @@ function DayChart({ days, kind, onPick }) {
               className="flex h-full min-w-0 flex-1 flex-col justify-end disabled:cursor-default"
             >
               <span
-                className={`anim-grow-y block w-full rounded-t-[4px] ${d.date === today ? 'bg-mango' : 'bg-verde'}`}
+                className={`anim-grow-y block w-full rounded-t-[4px] ${d.date === today ? 'bg-naranja' : 'bg-ciruela'}`}
                 style={{ '--d': `${Math.min(i, 31) * 15}ms`, height: v > 0 ? `${Math.max((v / max) * 100, 4)}%` : '2px', opacity: v > 0 ? 1 : 0.2 }}
               />
             </button>
@@ -104,7 +104,7 @@ function Entry({ e, armed, onDelete }) {
         <p className="truncate text-[15px] text-suave">{e.category} · {e.user?.name}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <span className={`text-[19px] font-bold ${out ? 'text-rojo' : 'text-verde'}`}>{out ? '− ' : '+ '}{money(e.amount)}</span>
+        <span className={`text-[19px] font-bold ${out ? 'text-rojo' : 'text-ciruela'}`}>{out ? '− ' : '+ '}{money(e.amount)}</span>
         {armed ? (
           <button type="button" onClick={onDelete} className="min-h-12 rounded-[14px] border-2 border-rojo px-3 font-bold text-rojo">Eliminar</button>
         ) : (
@@ -127,7 +127,7 @@ function EntryForm({ categories, defaultDate, onAdd, onError, onDone }) {
 
   const cats = categories[type] || []
   const chosen = cats.includes(category) ? category : cats[0]
-  const seg = (on, tone) => `min-h-14 rounded-[14px] font-bold ${on ? (tone === 'rojo' ? 'bg-rojo text-white' : 'bg-verde text-white') : 'bg-fondo text-suave'}`
+  const seg = (on, tone) => `min-h-14 rounded-[14px] font-bold ${on ? (tone === 'rojo' ? 'bg-rojo text-white' : 'bg-ciruela text-white') : 'bg-fondo text-suave'}`
 
   const submit = async () => {
     const a = parseAmount(amount)
@@ -142,7 +142,7 @@ function EntryForm({ categories, defaultDate, onAdd, onError, onDone }) {
     <Card className="space-y-3">
       <div className="grid grid-cols-2 gap-2 rounded-[16px] bg-fondo p-1" role="radiogroup" aria-label="Tipo">
         <button type="button" role="radio" aria-checked={type === 'gasto'} className={seg(type === 'gasto', 'rojo')} onClick={() => { setType('gasto'); setCategory('') }}>− Gasto</button>
-        <button type="button" role="radio" aria-checked={type === 'ingreso'} className={seg(type === 'ingreso', 'verde')} onClick={() => { setType('ingreso'); setCategory('') }}>+ Ingreso</button>
+        <button type="button" role="radio" aria-checked={type === 'ingreso'} className={seg(type === 'ingreso', 'ciruela')} onClick={() => { setType('ingreso'); setCategory('') }}>+ Ingreso</button>
       </div>
       <Field label="Monto" inputMode="decimal" placeholder="$ 0" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} />
       <Field label="Descripción (opcional)" placeholder="Ej: supermercado" value={text} onChange={(e) => setText(e.target.value)} />
@@ -156,7 +156,7 @@ function EntryForm({ categories, defaultDate, onAdd, onError, onDone }) {
               role="radio"
               aria-checked={c === chosen}
               onClick={() => setCategory(c)}
-              className={`min-h-12 rounded-[14px] border-2 px-4 font-semibold ${c === chosen ? 'border-verde bg-verde/10 text-verde' : 'border-borde bg-white'}`}
+              className={`min-h-12 rounded-[14px] border-2 px-4 font-semibold ${c === chosen ? 'border-ciruela bg-ciruela/10 text-ciruela' : 'border-borde bg-white'}`}
             >
               {c}
             </button>
@@ -208,7 +208,7 @@ export default function Finances({ view, onView, person, onPerson, summary, entr
               role="radio"
               aria-checked={person === u.user_id}
               onClick={() => onPerson(u.user_id)}
-              className={`min-h-12 shrink-0 rounded-[14px] border-2 px-5 font-bold ${person === u.user_id ? 'border-verde bg-verde text-white' : 'border-borde bg-white'}`}
+              className={`min-h-12 shrink-0 rounded-[14px] border-2 px-5 font-bold ${person === u.user_id ? 'border-ciruela bg-ciruela text-white' : 'border-borde bg-white'}`}
             >
               {u.name}
             </button>
@@ -222,7 +222,7 @@ export default function Finances({ view, onView, person, onPerson, summary, entr
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-3">
           <div>
             <p className="text-white/70">Ingresos</p>
-            <p className="text-[19px] font-bold text-mango">{money(summary?.income ?? 0)}</p>
+            <p className="text-[19px] font-bold text-naranja">{money(summary?.income ?? 0)}</p>
           </div>
           <div>
             <p className="text-white/70">Balance</p>
@@ -234,7 +234,7 @@ export default function Finances({ view, onView, person, onPerson, summary, entr
       {adding ? (
         <EntryForm categories={categories} defaultDate={view.kind === 'dia' ? view.date : todayISO()} onAdd={onAdd} onError={onError} onDone={() => setAdding(false)} />
       ) : (
-        <Button big variant="mango" onClick={() => setAdding(true)}>+ Registrar gasto o ingreso</Button>
+        <Button big variant="naranja" onClick={() => setAdding(true)}>+ Registrar gasto o ingreso</Button>
       )}
 
       {view.kind !== 'dia' && <DayChart days={days} kind={view.kind} onPick={(date) => onView({ kind: 'dia', date })} />}
@@ -264,7 +264,7 @@ export default function Finances({ view, onView, person, onPerson, summary, entr
                   <span className="font-semibold">{c.category}</span>
                   <span className="font-bold">{money(c.total)}</span>
                 </div>
-                <Bar value={Number(c.total)} max={maxCat} className="bg-mango" />
+                <Bar value={Number(c.total)} max={maxCat} className="bg-naranja" />
               </div>
             ))}
           </Card>

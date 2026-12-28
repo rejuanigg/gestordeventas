@@ -1,8 +1,8 @@
 // Componentes visuales reutilizables.
 const variants = {
-  primary: 'bg-verde text-white active:brightness-90',
-  mango: 'bg-mango text-tinta active:brightness-95',
-  outline: 'bg-white text-verde border-2 border-verde active:bg-fondo',
+  primary: 'bg-ciruela text-white active:brightness-90',
+  naranja: 'bg-naranja text-tinta active:brightness-95',
+  outline: 'bg-white text-ciruela border-2 border-ciruela active:bg-fondo',
   danger: 'bg-rojo text-white active:brightness-90',
   dangerOutline: 'bg-white text-rojo border-2 border-rojo active:bg-fondo',
   soft: 'bg-fondo text-tinta border-2 border-borde active:brightness-95',
@@ -23,14 +23,14 @@ export function Button({ variant = 'primary', big = false, className = '', ...pr
 }
 
 export function Card({ as: Tag = 'section', className = '', ...props }) {
-  return <Tag {...props} className={`rounded-[18px] bg-white p-4 shadow-[0_1px_0_#dbe3d6] ${className}`} />
+  return <Tag {...props} className={`rounded-[18px] bg-white p-4 shadow-[0_1px_0_#e8d5e2] ${className}`} />
 }
 
-export function Tag({ tone = 'verde', children }) {
+export function Tag({ tone = 'ciruela', children }) {
   const tones = {
-    verde: 'bg-verde/12 text-verde',
+    ciruela: 'bg-ciruela/12 text-ciruela',
     rojo: 'bg-rojo/12 text-rojo',
-    mango: 'bg-mango text-tinta',
+    naranja: 'bg-naranja text-tinta',
     gris: 'bg-borde text-suave',
   }
   return <span className={`inline-flex items-center rounded-full px-3 py-1 text-[15px] font-bold ${tones[tone]}`}>{children}</span>
@@ -42,14 +42,14 @@ export function Field({ label, className = '', ...props }) {
       {label && <span className="mb-1.5 block text-[15px] font-semibold text-suave">{label}</span>}
       <input
         {...props}
-        className={`min-h-14 w-full rounded-[14px] border-2 border-borde bg-white px-4 text-[17px] placeholder:text-suave/70 focus:border-verde ${className}`}
+        className={`min-h-14 w-full rounded-[14px] border-2 border-borde bg-white px-4 text-[17px] placeholder:text-suave/70 focus:border-ciruela ${className}`}
       />
     </label>
   )
 }
 
 export function Stepper({ value, onChange, min = 1 }) {
-  const btn = 'flex h-16 w-16 items-center justify-center rounded-[16px] bg-white border-2 border-verde text-[28px] font-bold text-verde active:bg-fondo'
+  const btn = 'flex h-16 w-16 items-center justify-center rounded-[16px] bg-white border-2 border-ciruela text-[28px] font-bold text-ciruela active:bg-fondo'
   return (
     <div className="flex items-center justify-between gap-3">
       <button type="button" aria-label="Menos" className={btn} onClick={() => onChange(Math.max(min, value - 1))}>−</button>

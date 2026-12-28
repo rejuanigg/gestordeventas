@@ -14,7 +14,7 @@ export default function DeliveryPicker({ date, time, onDate, onTime, min }) {
             role="radio"
             aria-checked={date === value}
             onClick={() => onDate(value)}
-            className={`min-h-12 rounded-[12px] font-bold ${date === value ? 'bg-verde text-white' : 'text-suave'}`}
+            className={`min-h-12 rounded-[12px] font-bold ${date === value ? 'bg-ciruela text-white' : 'text-suave'}`}
           >
             {label}
           </button>
