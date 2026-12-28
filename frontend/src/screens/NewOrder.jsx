@@ -6,6 +6,7 @@ export default function NewOrder({ products, onCreate }) {
   const [name, setName] = useState('')
   const [selected, setSelected] = useState(products[0]?.id)
   const [qty, setQty] = useState(1)
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const product = products.find((p) => p.id === selected)
   const total = product ? product.price * qty : 0
@@ -39,6 +40,18 @@ export default function NewOrder({ products, onCreate }) {
         </div>
       </fieldset>
 
+      <label className="block">
+        <span className="mb-1.5 block text-[15px] font-semibold text-suave">Nota (ubicación, aclaraciones)</span>
+        <textarea
+          rows={3}
+          maxLength={500}
+          placeholder="Ej: Calle Mitre 123, timbre 2B. Sin banana."
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] placeholder:text-suave/70 focus:border-verde"
+        />
+      </label>
+
       <Card>
         <p className="mb-2 text-[15px] font-semibold text-suave">Cantidad</p>
         <Stepper value={qty} onChange={setQty} />
@@ -48,7 +61,7 @@ export default function NewOrder({ products, onCreate }) {
         big
         disabled={!product || !name.trim() || busy}
         className="disabled:opacity-40"
-        onClick={async () => { setBusy(true); const ok = await onCreate(name.trim(), product, qty); if (!ok) setBusy(false) }}
+        onClick={async () => { setBusy(true); const ok = await onCreate(name.trim(), product, qty, note.trim()); if (!ok) setBusy(false) }}
       >
         Crear pedido · {money(total)}
       </Button>

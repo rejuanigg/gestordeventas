@@ -3,10 +3,12 @@ import { money } from '../format'
 import FruitButton from './FruitButton'
 import { Button, Card, Field, Tag } from './ui'
 
-export default function OrderCard({ order, cashOpen, onToggleFruit, onAddExtra, onPay, onDeliver, onCancel }) {
+export default function OrderCard({ order, cashOpen, open, onToggleOpen, onSetNote, onToggleFruit, onAddExtra, onPay, onDeliver, onCancel }) {
   const [confirm, setConfirm] = useState(null) // 'entregar' | 'cancelar' | null
   const [adding, setAdding] = useState(false)
   const [extra, setExtra] = useState('')
+  const [editingNote, setEditingNote] = useState(false)
+  const [noteDraft, setNoteDraft] = useState('')
 
   const done = order.fruits.filter((f) => f.checked).length
   const missing = order.fruits.length - done
@@ -24,17 +26,57 @@ export default function OrderCard({ order, cashOpen, onToggleFruit, onAddExtra, 
   }
 
   return (
-    <Card as="article" className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
+    <Card as="article" className="!p-0 overflow-hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggleOpen}
+        className="flex w-full min-h-[72px] items-center justify-between gap-3 px-4 py-3 text-left active:bg-fondo/60"
+      >
         <div className="min-w-0">
-          <h2 className="truncate text-[22px] font-bold leading-tight">{order.customer}</h2>
-          <p className="mt-0.5 text-suave">{order.product} · {order.qty} {order.qty === 1 ? 'unidad' : 'unidades'}</p>
+          <h2 className="truncate text-[20px] font-bold leading-tight">{order.customer}</h2>
+          <p className="mt-0.5 truncate text-[15px] text-suave">{order.product} · {order.qty} {order.qty === 1 ? 'unidad' : 'unidades'}</p>
+          {order.note && !open && <p className="mt-0.5 truncate text-[15px] font-semibold text-tinta">{order.note}</p>}
         </div>
-        <div className="text-right">
-          <p className="text-[22px] font-bold leading-tight">{money(order.total)}</p>
-          <p className={`mt-0.5 font-bold ${missing === 0 ? 'text-verde' : 'text-suave'}`}>{done} de {order.fruits.length}</p>
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="text-right">
+            <p className="text-[20px] font-bold leading-tight">{money(order.total)}</p>
+            <p className={`mt-0.5 text-[15px] font-bold ${missing === 0 ? 'text-verde' : 'text-suave'}`}>{done} de {order.fruits.length}{order.paid ? ' · Pagado' : ''}</p>
+          </div>
+          <span aria-hidden="true" className={`text-suave transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
         </div>
-      </div>
+      </button>
+
+      {open && (
+      <div className="space-y-4 border-t border-borde p-4">
+      {editingNote ? (
+        <div className="space-y-2">
+          <textarea
+            aria-label="Nota del pedido"
+            rows={3}
+            maxLength={500}
+            autoFocus
+            value={noteDraft}
+            onChange={(e) => setNoteDraft(e.target.value)}
+            placeholder="Ubicación, aclaraciones…"
+            className="w-full rounded-[14px] border-2 border-borde bg-white px-4 py-3 text-[17px] focus:border-verde"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={() => setEditingNote(false)}>Cancelar</Button>
+            <Button variant="primary" onClick={() => { onSetNote(noteDraft.trim()); setEditingNote(false) }}>Guardar nota</Button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => { setNoteDraft(order.note); setEditingNote(true) }}
+          className="block min-h-12 w-full rounded-[14px] bg-mango/20 px-4 py-3 text-left"
+        >
+          {order.note
+            ? <span className="whitespace-pre-wrap">{order.note}</span>
+            : <span className="font-semibold text-suave">+ Agregar nota (ubicación…)</span>}
+        </button>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         {order.fruits.map((f, i) => (
@@ -77,6 +119,8 @@ export default function OrderCard({ order, cashOpen, onToggleFruit, onAddExtra, 
       >
         {confirm === 'cancelar' ? 'Tocá de nuevo para cancelar' : 'Cancelar pedido'}
       </button>
+      </div>
+      )}
     </Card>
   )
 }

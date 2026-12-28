@@ -118,6 +118,10 @@ function Main({ onLogout }) {
       const fruit = await attempt(() => api.post(`/orders/${id}/fruits`, { name }), `Extra agregado: ${name}`)
       if (fruit) patch(id, (o) => ({ ...o, fruits: [...o.fruits, { id: fruit.data.id, name: fruit.data.name, checked: false, extra: true }] }))
     },
+    setNote: async (id, note) => {
+      const res = await attempt(() => api.patch(`/orders/${id}`, { note: note || null }), 'Nota guardada')
+      if (res) patch(id, (o) => ({ ...o, note: res.data.note || '' }))
+    },
     pay: async (id, m) => {
       const res = await attempt(() => api.post(`/orders/${id}/pay`, { method: m.toLowerCase() }), `Cobro registrado · ${m}`)
       if (res) { replace(res.data); loadCash().catch((e) => fail(e.message)) }
@@ -133,9 +137,9 @@ function Main({ onLogout }) {
     },
   }
 
-  const createOrder = async (customer, product, qty) => {
+  const createOrder = async (customer, product, qty, note) => {
     const res = await attempt(() => api.post('/orders', {
-      customer_name: customer, product_id: product.id, quantity: qty, delivery_date: todayISO(),
+      customer_name: customer, product_id: product.id, quantity: qty, note: note || null, delivery_date: todayISO(),
     }), 'Pedido creado')
     if (!res) return false
     setOrders((os) => [toOrder(res.data), ...os])

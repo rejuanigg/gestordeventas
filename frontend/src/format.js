@@ -32,6 +32,7 @@ export const toOrder = (o) => ({
   productId: o.product?.id,
   product: o.product?.name,
   qty: o.quantity,
+  note: o.note || '',
   total: Number(o.total),
   paid: o.paid && o.payment ? cap(o.payment.method) : null,
   fruits: o.fruits.map((f) => ({ id: f.id, name: f.name, checked: f.checked, extra: f.is_extra })),

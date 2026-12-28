@@ -21,7 +21,8 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col justify-center bg-fondo px-4">
-      <h1 className="mb-6 text-[28px] font-bold">Ensaladas de fruta</h1>
+      <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Luju" className="mx-auto mb-4 size-40 rounded-[28px]" />
+      <h1 className="mb-6 text-center text-[28px] font-bold">Ensaladas de fruta</h1>
       <Card as="form" onSubmit={submit} className="space-y-4">
         <Field label="Correo electrónico" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <Field label="Contraseña" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
